@@ -133,6 +133,11 @@ export const test = base.extend({
       const context = await browser.newContext({ baseURL: process.env.SHOP_URL });
       const page = await context.newPage();
       await page.goto("/auth/login");
+      await page.locator('[data-test="email"]').waitFor({ timeout: 15000 }).catch(async (e) => {
+      console.log("DIAG url:", page.url(), "| titulo:", await page.title());
+      await page.screenshot({ path: "test-results/diag-login.png" });
+      throw e;
+      });
       await page.locator('[data-test="email"]').fill(requireEnv("SHOP_USER"));
       await page.locator('[data-test="password"]').fill(requireEnv("SHOP_PASSWORD"));
       await page.locator('[data-test="login-submit"]').click();
