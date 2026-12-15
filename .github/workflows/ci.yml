@@ -1,12 +1,22 @@
-name: CI - Verificación inicial
+name: CI - Suite UI
 
 on:
   push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  verificar:
+  suite-ui:
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
+      SHOP_URL: ${{ vars.SHOP_URL }}
+      LOGIN_USER: ${{ secrets.LOGIN_USER }}
+      LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
+      SHOP_USER: ${{ secrets.SHOP_USER }}
+      SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v6
@@ -19,5 +29,11 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Listar las pruebas
-        run: npx playwright test --list
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Probar el inicio de sesión
+        run: npx playwright test --project=chromium -g "CP-AUTH-01"
+
+      - name: Ejecutar la suite
+        run: npx playwright test --project=chromium
