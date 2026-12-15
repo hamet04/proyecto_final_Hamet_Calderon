@@ -1,3 +1,4 @@
+![CI - Suite UI](https://github.com/hamet04/proyecto_final_Hamet_Calderon/actions/workflows/ci.yml/badge.svg)
 # Suite de automatización web con Playwright
 
 ## ¿Qué es?
