@@ -2,6 +2,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import env from 'dotenv';
 env.config();
+const random = new Date().toISOString().replace(/[-:.]/g, "");
 
 /**
  * Read environment variables from file.
@@ -25,14 +26,20 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [
+    ["list"], // una línea por prueba en la terminal
+    ["html", { outputFolder: `reportes/${random}`, open: "never" }], // reporte web; open:"never" evita que se abra solo
+    ["json", { outputFile: `reportes/${random}/results.json` }], // mismos resultados en JSON (para revisarlos con código)
+    ["allure-playwright", { resultsDir: "allure-results" }], // guarda los resultados crudos en la carpeta allure-results
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
      baseURL: process.env.BASE_URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    screenshot: "only-on-failure", // captura solo cuando una prueba falla
+    trace: "on-first-retry", // graba el trace en el primer reintento
   },
 
   /* Configure projects for major browsers */
