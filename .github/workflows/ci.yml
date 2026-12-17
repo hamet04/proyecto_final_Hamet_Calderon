@@ -52,10 +52,11 @@ jobs:
 
       - name: Guardar el reporte
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v99
+        uses: actions/upload-artifact@v5
         with:
           name: reporte-playwright
           path: |
             reportes/
             test-results/
+            allure-results/
           retention-days: 7
