@@ -58,5 +58,4 @@ jobs:
           path: |
             reportes/
             test-results/
-            allure-results/
           retention-days: 7
