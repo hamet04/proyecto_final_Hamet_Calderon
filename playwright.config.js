@@ -39,7 +39,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     screenshot: "only-on-failure", // captura solo cuando una prueba falla
-    trace: "on-first-retry", // graba el trace en el primer reintento
+    trace: process.env.CI ? "off" : "on-first-retry", // sin traza en CI; en tu equipo, al primer reintento // graba el trace en el primer reintento
   },
 
   /* Configure projects for major browsers */
