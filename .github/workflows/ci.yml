@@ -50,7 +50,7 @@ jobs:
           SHOP_USER: ${{ secrets.SHOP_USER }}
           SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
 
-      - name: Guardar el reporte
+      - name: Guardar el reporte en artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
