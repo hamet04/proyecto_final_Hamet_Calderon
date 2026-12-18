@@ -7,16 +7,13 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   suite-ui:
     runs-on: ubuntu-latest
-    env:
-      BASE_URL: ${{ vars.BASE_URL }}
-      SHOP_URL: ${{ vars.SHOP_URL }}
-      LOGIN_USER: ${{ secrets.LOGIN_USER }}
-      LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
-      SHOP_USER: ${{ secrets.SHOP_USER }}
-      SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
+    timeout-minutes: 15
     steps:
       - name: Descargar el código
         uses: actions/checkout@v6
@@ -25,6 +22,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: lts/*
+          cache: npm
 
       - name: Instalar dependencias
         run: npm ci
@@ -34,6 +32,30 @@ jobs:
 
       - name: Probar el inicio de sesión
         run: npx playwright test --project=chromium -g "CP-AUTH-01"
+        env:
+          BASE_URL: ${{ vars.BASE_URL }}
+          SHOP_URL: ${{ vars.SHOP_URL }}
+          LOGIN_USER: ${{ secrets.LOGIN_USER }}
+          LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
+          SHOP_USER: ${{ secrets.SHOP_USER }}
+          SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
 
       - name: Ejecutar la suite
         run: npx playwright test --project=chromium --grep-invert "CP-CHECKOUT-04|FLAKY-DEMO|REP-01"
+        env:
+          BASE_URL: ${{ vars.BASE_URL }}
+          SHOP_URL: ${{ vars.SHOP_URL }}
+          LOGIN_USER: ${{ secrets.LOGIN_USER }}
+          LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
+          SHOP_USER: ${{ secrets.SHOP_USER }}
+          SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
+
+      - name: Guardar el reporte en artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: reporte-playwright
+          path: |
+            reportes/
+            test-results/
+          retention-days: 7
