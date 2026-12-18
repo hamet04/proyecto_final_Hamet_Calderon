@@ -1,0 +1,341 @@
+{
+  "info": {
+    "name": "Suite API – Toolshop (CI)",
+    "description": "Suite de pruebas de API de Toolshop (peticiones GET, más el login). Cada prueba se escribe con prueba(), que además de mostrar el resultado en el Runner lo anota en la variable reporteS29 del entorno. Pasos: 1) repite el login, 2) ejecuta la colección con Run, 3) envía a mano la petición de la carpeta 03 y abre la pestaña Visualization para copiar el reporte.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 login",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "POST users login – usuario común – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"{{userEmail}}\", \"password\": \"{{userPass}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Empieza un reporte nuevo: vacía la libreta antes de la primera petición",
+                  "pm.environment.set('reporteS29', '');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// Guarda el token en el entorno; el token nunca se escribe en el reporte",
+                  "if (pm.response.code === 200 && j && j.access_token) { pm.environment.set('token', j.access_token); }",
+                  "prueba('Código esperado 200', () => pm.response.to.have.status(200));",
+                  "prueba('La respuesta trae un token', () => pm.expect(j && j.access_token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 versión de la API",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "GET brands – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// La ruta no lleva versión; la versión que declaramos vive en el entorno",
+                  "prueba('Código esperado 200', () => pm.response.to.have.status(200));",
+                  "prueba('La respuesta es una lista', () => pm.expect(j).to.be.an('array'));",
+                  "prueba('El entorno declara la versión de la API (apiVersion)', () => pm.expect(pm.environment.get('apiVersion')).to.be.a('string').and.to.not.be.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET v1 brands – la versión no va en la ruta – 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// Hallazgo hecho prueba: una ruta con /v1 no existe, así que Toolshop no versiona por la URL",
+                  "prueba('La ruta con /v1 no existe (404)', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 peticiones con reporte",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "GET products – primer producto (guarda productoId) – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// Toma el primer producto de la página y guarda su id para la petición siguiente",
+                  "const lista = j && Array.isArray(j.data) ? j.data : [];",
+                  "if (lista[0]) { pm.environment.set('productoId', String(lista[0].id)); }",
+                  "prueba('Código esperado 200', () => pm.response.to.have.status(200));",
+                  "prueba('Hay al menos un producto', () => pm.expect(lista.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products id – producto existente – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productoId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// Usa el productoId guardado antes; el precio debe ser un número",
+                  "prueba('Código esperado 200', () => pm.response.to.have.status(200));",
+                  "prueba('El precio es un número', () => pm.expect(j && j.price).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET users me – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Anota una línea en el reporte (variable reporteS29 del entorno)",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29',",
+                  "  (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "// prueba() hace lo mismo que pm.test, pero anota PASÓ o FALLÓ en el reporte",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                  "  try { fn(); registrar('PASÓ', nombre); }",
+                  "  catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; }",
+                  "});",
+                  "// Lee la respuesta como JSON (si no es JSON, queda en null)",
+                  "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                  "",
+                  "// Esta petición usa el token guardado por el login",
+                  "prueba('Código esperado 200', () => pm.response.to.have.status(200));",
+                  "prueba('El usuario trae correo', () => pm.expect(j && j.email).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Pide siempre JSON como respuesta",
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    }
+  ]
+}
