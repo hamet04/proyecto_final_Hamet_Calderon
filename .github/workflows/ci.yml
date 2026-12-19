@@ -36,6 +36,9 @@ jobs:
           -e api/postman/Toolshop.postman_environment.json
           --env-var "userEmail=$API_EMAIL"
           --env-var "userPass=$API_PASS"
+          -r cli,htmlextra
+          --reporter-htmlextra-export reportes-api/newman-api.html 
+          --reporter-html-export-skipSentiveData
 
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
@@ -60,7 +63,7 @@ jobs:
           SHOP_USER: ${{ secrets.SHOP_USER }}
           SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
 
-      - name: Guardar el reporte en artifact
+      - name: Guardar los reportes en artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
@@ -69,4 +72,5 @@ jobs:
             reportes/
             test-results/
             allure-results/
+            reportes-api/
           retention-days: 7
